@@ -50,11 +50,17 @@
     <h1>Boltify 3D</h1>
     <p>Wood &amp; Screw Puzzle डाउनलोड करने के लिए अपना स्टोर चुनें:</p>
     <div id="buttons"></div>
-    <p class="note" id="status">सही डाउनलोड लिंक खुल रहा है...</p>
+    <p class="note" id="status">डाउनलोड करने के लिए ऊपर किसी बटन पर टैप करें।</p>
   </div>
 
   <script>
     const STORES = {
+      apk: {
+        name: "Direct Download APK (सभी Android फ़ोन)",
+        url: "https://github.com/boltify3d-studio/boltify3d-studio.github.io/releases/download/v2.0/app-release.apk",
+        className: "apk",
+        enabled: true
+      },
       samsung: {
         name: "Download on Samsung Galaxy Store",
         url: "https://galaxystore.samsung.com/detail/com.boltify3d.screwpuzzle",
@@ -65,12 +71,6 @@
         name: "Download on Amazon Appstore (Fire TV / Tablet)",
         url: "https://www.amazon.com/gp/product/B0HTNXM9B5",
         className: "amazon",
-        enabled: true
-      },
-      apk: {
-        name: "Direct Download APK (Browser / All Android)",
-        url: "https://github.com/boltify3d-studio/boltify3d-studio.github.io/releases/download/v2.0/app-release.apk",
-        className: "apk",
         enabled: true
       },
       playstore: {
@@ -91,7 +91,6 @@
     const statusText = document.getElementById("status");
     const activeStores = Object.entries(STORES).filter(([, s]) => s.enabled);
 
-    // सभी चालू बटनों को स्क्रीन पर दिखाएँ
     activeStores.forEach(([, store]) => {
       const a = document.createElement("a");
       a.href = store.url;
@@ -100,29 +99,17 @@
       buttonsContainer.appendChild(a);
     });
 
-    // डिवाइस के हिसाब से ऑटो-रीडायरेक्ट
+    // केवल असली Amazon Fire TV / Silk Browser या Samsung डिवाइस पर ऑटो-रीडायरेक्ट
     const ua = navigator.userAgent.toLowerCase();
-    let autoUrl = null;
-    let autoName = "";
+    const isAmazonDevice = /\b(silk|aftt|aftm|aftb|afts|aftn|kftt|kfot|kfjwa|kfjwi)\b/.test(ua);
+    const isSamsungDevice = /samsungbrowser|sm-/.test(ua);
 
-    if ((ua.includes("silk") || ua.includes("kft") || ua.includes("aft") || ua.includes("fire")) && STORES.amazon.enabled) {
-      autoUrl = STORES.amazon.url;
-      autoName = "Amazon Appstore";
-    } else if (ua.includes("samsung") && STORES.samsung.enabled) {
-      autoUrl = STORES.samsung.url;
-      autoName = "Samsung Galaxy Store";
-    } else if (STORES.apk.enabled) {
-      autoUrl = STORES.apk.url;
-      autoName = "Direct APK Download";
-    }
-
-    if (autoUrl) {
-      statusText.textContent = autoName + " खुल रहा है...";
-      setTimeout(() => {
-        window.location.href = autoUrl;
-      }, 1500);
-    } else {
-      statusText.textContent = "डाउनलोड करने के लिए ऊपर किसी बटन पर टैप करें।";
+    if (isAmazonDevice && STORES.amazon.enabled) {
+      statusText.textContent = "Amazon Appstore खुल रहा है...";
+      setTimeout(() => { window.location.href = STORES.amazon.url; }, 1500);
+    } else if (isSamsungDevice && STORES.samsung.enabled) {
+      statusText.textContent = "Samsung Galaxy Store खुल रहा है...";
+      setTimeout(() => { window.location.href = STORES.samsung.url; }, 1500);
     }
   </script>
 </body>
