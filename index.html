@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Boltify 3D: Wood & Screw Puzzle - Download</title>
+  <title>Boltify 3D: Wood &amp; Screw Puzzle - Download</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
@@ -26,16 +26,8 @@
       width: 100%;
       box-shadow: 0 10px 30px rgba(0,0,0,0.4);
     }
-    h1 {
-      font-size: 22px;
-      margin: 0 0 8px;
-      color: #ffd166;
-    }
-    p {
-      font-size: 14px;
-      color: #e0d5c8;
-      margin: 0 0 20px;
-    }
+    h1 { font-size: 22px; margin: 0 0 8px; color: #ffd166; }
+    p { font-size: 14px; color: #e0d5c8; margin: 0 0 20px; }
     .btn {
       display: block;
       text-decoration: none;
@@ -44,18 +36,13 @@
       border-radius: 10px;
       font-weight: 600;
       font-size: 15px;
-      transition: transform 0.1s ease;
     }
-    .btn:active { transform: scale(0.98); }
+    .apk { background: #e67e22; color: #fff; }
+    .samsung { background: #1428a0; color: #fff; }
     .amazon { background: #ff9900; color: #111; }
     .playstore { background: #01875f; color: #fff; }
-    .samsung { background: #1428a0; color: #fff; }
     .oppo { background: #046a38; color: #fff; }
-    .note {
-      font-size: 12px;
-      color: #b5a695;
-      margin-top: 16px;
-    }
+    .note { font-size: 12px; color: #b5a695; margin-top: 16px; }
   </style>
 </head>
 <body>
@@ -63,28 +50,33 @@
     <h1>Boltify 3D</h1>
     <p>Wood &amp; Screw Puzzle डाउनलोड करने के लिए अपना स्टोर चुनें:</p>
     <div id="buttons"></div>
-    <p class="note" id="status">Amazon Appstore खुल रहा है...</p>
+    <p class="note" id="status">सही डाउनलोड लिंक खुल रहा है...</p>
   </div>
 
   <script>
-    // यहाँ भविष्य में नए स्टोर लाइव होने पर सिर्फ enabled: true करें और url बदलें
     const STORES = {
+      samsung: {
+        name: "Download on Samsung Galaxy Store",
+        url: "https://galaxystore.samsung.com/detail/com.boltify3d.screwpuzzle",
+        className: "samsung",
+        enabled: true
+      },
       amazon: {
-        name: "Download on Amazon Appstore",
+        name: "Download on Amazon Appstore (Fire TV / Tablet)",
         url: "https://www.amazon.com/gp/product/B0HTNXM9B5",
         className: "amazon",
+        enabled: true
+      },
+      apk: {
+        name: "Direct Download APK (Browser / All Android)",
+        url: "https://github.com/boltify3d-studio/boltify3d-studio.github.io/releases/download/v2.0/app-release.apk",
+        className: "apk",
         enabled: true
       },
       playstore: {
         name: "Get it on Google Play",
         url: "https://play.google.com/store/apps/details?id=com.boltify3d.screwpuzzle",
         className: "playstore",
-        enabled: false
-      },
-      samsung: {
-        name: "Download on Samsung Galaxy Store",
-        url: "YOUR_SAMSUNG_STORE_LINK_HERE",
-        className: "samsung",
         enabled: false
       },
       oppo: {
@@ -99,7 +91,7 @@
     const statusText = document.getElementById("status");
     const activeStores = Object.entries(STORES).filter(([, s]) => s.enabled);
 
-    // स्क्रीन पर सभी चालू स्टोर्स के बटन दिखाएं
+    // सभी चालू बटनों को स्क्रीन पर दिखाएँ
     activeStores.forEach(([, store]) => {
       const a = document.createElement("a");
       a.href = store.url;
@@ -108,40 +100,29 @@
       buttonsContainer.appendChild(a);
     });
 
-    // अगर सिर्फ़ 1 स्टोर (Amazon) चालू है, तो सीधे वहीं रीडायरेक्ट करें
-    if (activeStores.length === 1) {
-      const targetUrl = activeStores[0][1].url;
+    // डिवाइस के हिसाब से ऑटो-रीडायरेक्ट
+    const ua = navigator.userAgent.toLowerCase();
+    let autoUrl = null;
+    let autoName = "";
+
+    if ((ua.includes("silk") || ua.includes("kft") || ua.includes("aft") || ua.includes("fire")) && STORES.amazon.enabled) {
+      autoUrl = STORES.amazon.url;
+      autoName = "Amazon Appstore";
+    } else if (ua.includes("samsung") && STORES.samsung.enabled) {
+      autoUrl = STORES.samsung.url;
+      autoName = "Samsung Galaxy Store";
+    } else if (STORES.apk.enabled) {
+      autoUrl = STORES.apk.url;
+      autoName = "Direct APK Download";
+    }
+
+    if (autoUrl) {
+      statusText.textContent = autoName + " खुल रहा है...";
       setTimeout(() => {
-        window.location.href = targetUrl;
-      }, 800);
+        window.location.href = autoUrl;
+      }, 1500);
     } else {
-      // जब एक से ज़्यादा स्टोर चालू हों, तो ब्रांड के हिसाब से रीडायरेक्ट करें
-      const ua = navigator.userAgent.toLowerCase();
-      let autoUrl = null;
-      let autoName = "";
-
-      if (ua.includes("samsung") && STORES.samsung.enabled) {
-        autoUrl = STORES.samsung.url;
-        autoName = "Samsung Galaxy Store";
-      } else if ((ua.includes("oppo") || ua.includes("realme") || ua.includes("oneplus")) && STORES.oppo.enabled) {
-        autoUrl = STORES.oppo.url;
-        autoName = "OPPO App Market";
-      } else if (ua.includes("silk") || ua.includes("kft") || ua.includes("aft")) {
-        autoUrl = STORES.amazon.url;
-        autoName = "Amazon Appstore";
-      } else if (STORES.playstore.enabled) {
-        autoUrl = STORES.playstore.url;
-        autoName = "Google Play Store";
-      }
-
-      if (autoUrl) {
-        statusText.textContent = autoName + " खुल रहा है...";
-        setTimeout(() => {
-          window.location.href = autoUrl;
-        }, 800);
-      } else {
-        statusText.textContent = "डाउनलोड करने के लिए ऊपर किसी बटन पर टैप करें।";
-      }
+      statusText.textContent = "डाउनलोड करने के लिए ऊपर किसी बटन पर टैप करें।";
     }
   </script>
 </body>
